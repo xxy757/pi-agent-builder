@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <strong>Describe a task. Build a custom Pi agent. Try it on a new problem.</strong>
+  <strong>Build a Pi agent in your own words.</strong>
 </p>
 
 <p align="center">
-  <a href="README.md">简体中文</a> &nbsp;·&nbsp; <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#see-it-work">Example</a> &nbsp;·&nbsp; <a href="#let-pi-build-a-missing-tool">Self-extension</a> &nbsp;·&nbsp; <a href="skills/pi-agent-builder/SKILL.md">Skill source</a>
+  <a href="README.md">中文</a> &nbsp;·&nbsp; <a href="#quick-start">Install</a> &nbsp;·&nbsp; <a href="#see-it-work">Demo</a> &nbsp;·&nbsp; <a href="#let-pi-build-a-missing-tool">Extend</a> &nbsp;·&nbsp; <a href="skills/pi-agent-builder/SKILL.md">Source</a>
 </p>
 
 ## Quick start
@@ -22,12 +22,13 @@ pi
 The skill is written in Chinese. Ask Pi to guide you in English.
 
 ```text
-/skill:pi-agent-builder Guide me in English. Build a scheduling assistant.
-Find the first 30-minute opening for three people using fictional calendars.
+/skill:pi-agent-builder Help me build
+a scheduling assistant. Guide me in English.
+Find a shared 30-minute slot on three fictional calendars.
 Check a fully booked day too. Don't send invitations.
 ```
 
-Pi helps you decide what to build and how to check it. In this example, a tool computes the overlap, Pi interprets follow-up questions, and sending an invitation requires separate authorization.
+Pi helps you choose an approach, build the tool and verify it. Try asking “What about an hour?” The agent should use the same three calendars and recalculate the opening.
 
 <details>
 <summary><strong>Try it once, update or remove it</strong></summary>

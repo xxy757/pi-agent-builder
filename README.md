@@ -3,11 +3,11 @@
 </p>
 
 <p align="center">
-  <strong>用一句话描述任务，让 Pi 带你做出自己的 Agent。</strong>
+  <strong>用一句话开始定制你的 Pi Agent</strong>
 </p>
 
 <p align="center">
-  <a href="README.en.md">English</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#看个例子">看个例子</a>　·　<a href="skills/pi-agent-builder/references/self-extension.md">自主扩展</a>　·　<a href="skills/pi-agent-builder/SKILL.md">Skill 源码</a>
+  <a href="README.en.md">English</a> &nbsp;·&nbsp; <a href="#快速开始">安装</a> &nbsp;·&nbsp; <a href="#看个例子">示例</a> &nbsp;·&nbsp; <a href="skills/pi-agent-builder/references/self-extension.md">自主扩展</a> &nbsp;·&nbsp; <a href="skills/pi-agent-builder/SKILL.md">源码</a>
 </p>
 
 ## 快速开始
@@ -19,15 +19,15 @@ pi install git:github.com/xxy757/pi-agent-builder
 pi
 ```
 
-进入 Pi，把你想解决的问题写在命令后面。
+进入 Pi，告诉它你想做什么。
 
 ```text
-/skill:pi-agent-builder 帮我做一个排期助手。
-从三个人的日程里找出最早能开半小时会的时间。
-用虚构数据试一下，没空档时也要能说清楚。先别发邀请。
+/skill:pi-agent-builder 做个排期助手
+用三份虚构日程，找出最早能开会的半小时。
+没空档时说明原因，先别发邀请。
 ```
 
-Pi 会帮你拆清任务边界、选择实现方式，再用反例检查结果。上面的任务里，工具负责计算空档，Pi 负责理解追问，发邀请需要你另行授权。
+Pi 会帮你选实现方式、写工具，再用反例验证。比如追问“改成一小时呢？”，助手应沿用原来的三份日程，重新计算空档。
 
 <details>
 <summary><strong>临时试用、更新与卸载</strong></summary>
