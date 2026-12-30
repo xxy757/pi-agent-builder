@@ -1,51 +1,90 @@
-# Pi Agent Builder
+<p align="center">
+  <img src="assets/hero.svg" alt="Pi Agent Builder" width="100%">
+</p>
 
-[中文](README.md) · [Skill instructions](skills/pi-agent-builder/SKILL.md) · [Example tool](skills/pi-agent-builder/examples/latency/extension.ts)
+<p align="center">
+  <strong>Describe a task. Build a custom Pi agent. Try it on a new problem.</strong>
+</p>
 
-Describe the job you want Pi to do. This Chinese-language skill helps you choose a customization, build one working action, and check it with fresh inputs. You can ask Pi to guide you in English.
+<p align="center">
+  <a href="README.md">简体中文</a> &nbsp;·&nbsp; <a href="#quick-start">Quick start</a> &nbsp;·&nbsp; <a href="#see-it-work">Example</a> &nbsp;·&nbsp; <a href="#let-pi-build-a-missing-tool">Self-extension</a> &nbsp;·&nbsp; <a href="skills/pi-agent-builder/SKILL.md">Skill source</a>
+</p>
 
-## Install
+## Quick start
 
-With [Pi](https://pi.dev/) and Git available, run the following commands. The package exposes the skill only. It does not activate the sample extension.
+With [Pi](https://pi.dev/) and Git installed, run these commands in your terminal.
 
 ```sh
 pi install git:github.com/xxy757/pi-agent-builder
 pi
 ```
 
-Enter this in Pi with your configured model.
+The skill is written in Chinese. Ask Pi to guide you in English.
 
 ```text
-/skill:pi-agent-builder Guide me in English. I need an agent to find the earliest shared 30-minute opening for three people. Use synthetic calendars. Check adjacent events and a fully booked day. Don't send invitations.
+/skill:pi-agent-builder Guide me in English. Build a scheduling assistant.
+Find the first 30-minute opening for three people using fictional calendars.
+Check a fully booked day too. Don't send invitations.
 ```
 
-To try the skill without adding a package to your settings, clone this repository and run `pi --skill ./skills/pi-agent-builder` from its root.
+Pi helps you decide what to build and how to check it. In this example, a tool computes the overlap, Pi interprets follow-up questions, and sending an invitation requires separate authorization.
 
-## Pick a starting point
+<details>
+<summary><strong>Try it once, update or remove it</strong></summary>
 
-| What you want | Start with |
-|---|---|
-| Repeat a fixed request | Prompt template |
-| Teach Pi a specialized workflow | Skill |
-| Give the model a callable operation | Extension tool |
-| Respond to a user command or runtime event | Extension command or hook |
-| Access an existing service | Its CLI or MCP tools |
-| Embed Pi in an application | Coding Agent SDK in Node or Bun, RPC for a separate process |
+The package loads the skill only. The sample tool stays off until you load it. Start a new session or enter `/reload` in your current session. Real conversations use your configured model.
 
-If an operation is missing, have Pi propose a candidate and stop after writing it. Review its code and dependencies before loading it. If the missing piece is permission or data, creating a tool cannot supply either.
+**Try it once** without adding a package to your settings.
 
-## Run the example
+```sh
+git clone https://github.com/xxy757/pi-agent-builder.git
+cd pi-agent-builder
+pi --skill ./skills/pi-agent-builder
+```
 
-The [example](skills/pi-agent-builder/examples/latency/agent.md) computes latency percentiles using nearest rank. With ten samples, changing P95 to P90 should select the ninth value instead of the tenth. An empty sample must stay distinct from a measurement of zero.
+**Update** the unpinned Git package.
 
-From the repository root, run the local check after reviewing the code.
+```sh
+pi update git:github.com/xxy757/pi-agent-builder
+```
+
+**Remove** the skill. Files you created in your projects remain in place.
+
+```sh
+pi remove git:github.com/xxy757/pi-agent-builder
+```
+
+</details>
+
+## See it work
+
+**Ask for P95. Then ask “What about P90?”**
+
+The example agent works with ten requests that took `10, 20, 30, 40, 50, 60, 70, 80, 90, 400` milliseconds. By nearest rank, P95 selects the tenth value and P90 selects the ninth.
+
+![P95 is 400 ms. P90 is 90 ms for the same ten requests.](assets/percentiles.svg)
+
+That follow-up catches a subtle bug. A tool might keep calculating P95 while the model changes the label to P90. Check the arguments and the value returned to the model.
+
+| File | What to look for |
+| --- | --- |
+| [Agent instructions](skills/pi-agent-builder/examples/latency/agent.md) | When to explain, calculate or ask for clarification |
+| [Calculation tool](skills/pi-agent-builder/examples/latency/extension.ts) | How the agent distinguishes a zero measurement from an empty sample |
+| [Seven cases](skills/pi-agent-builder/examples/latency/cases.json) | What happens when the data, percentile or input validity changes |
+
+**[Build your first agent · Chinese guide →](skills/pi-agent-builder/references/first-agent.md)**
+
+<details>
+<summary><strong>Run the example locally · offline checks or a live conversation</strong></summary>
+
+Review the example source first. From the root of a local clone, run the checks without an API key.
 
 ```sh
 cd skills/pi-agent-builder
 node scripts/check-tool.mjs --show examples/latency/extension.ts examples/latency/cases.json
 ```
 
-This starts real Pi processes with a local scripted model endpoint. It needs no API key. Extensions still execute with the host process's permissions. To let your configured model choose the tool in an actual conversation, use the following command from the same directory.
+Expect seven `PASS` lines and the corresponding tool responses. This starts real Pi processes with a local scripted model endpoint. To see whether your configured model selects the tool, run this command in the same directory.
 
 ```sh
 pi --no-session --no-context-files --no-extensions --no-mcp --no-skills \
@@ -53,6 +92,54 @@ pi --no-session --no-context-files --no-extensions --no-mcp --no-skills \
   --system-prompt ./examples/latency/agent.md -e ./examples/latency/extension.ts
 ```
 
-Ask for P95 of `10,20,30,40,50,60,70,80,90,400` milliseconds, then ask for P90 of the same batch. Expect 400 ms and 90 ms. Verify the actual tool arguments and output too.
+Give the model the ten samples above. Ask for P95, then P90, then try an empty sample. Exit Pi to unload the tool.
 
-Tested locally on macOS with Node.js 24 and Pi 1.11.0. Run `npm test` at the repository root. To remove the user-level Git package, run `pi remove git:github.com/xxy757/pi-agent-builder`. Removing the skill does not erase files you created in your own projects.
+</details>
+
+## Pick a starting point
+
+| What you want | Start with | Example |
+| --- | --- | --- |
+| Repeat a fixed request | Prompt template | Format a weekly report |
+| Teach a workflow | Skill | Take notes with source citations |
+| Give the model a callable action | Extension tool | Compute overlapping time slots |
+| React to a command or event | Command / hook | Switch modes |
+| Connect an existing system | CLI / MCP | Query a calendar service |
+| Embed Pi in a product | SDK / RPC | Use a Node host or drive a subprocess from Python |
+
+Ask Pi to walk through the tradeoffs before writing code.
+
+```text
+/skill:pi-agent-builder Explain in English how to build a reading assistant.
+When is a skill enough? When would I need an extension? Don't edit files yet.
+```
+
+[Architecture guide](skills/pi-agent-builder/references/architecture.md) · [Check your own tools](skills/pi-agent-builder/references/verification.md)
+
+## Let Pi build a missing tool
+
+Reuse existing capabilities first. If a task lacks data or authorization, explain the gap. If a recurring operation is missing, let Pi propose a tool.
+
+```text
+/skill:pi-agent-builder Each week I get an unordered export of tickets.
+Use the highest revision of each ID and count open tickets by queue.
+Check my existing tools first. If you build one, stop for review before loading it.
+```
+
+**Write → Review → Load → Try new inputs.** Check the actual file and its permissions. Load reviewed code in a disposable environment. Try a new queue, a different export and a fresh session before sharing it.
+
+[Read the full workflow · Chinese guide →](skills/pi-agent-builder/references/self-extension.md)
+
+<details>
+<summary><strong>Test environment and further reading</strong></summary>
+
+Verified locally on macOS with Node.js 24 and Pi 1.11.0. Run `npm test` in the repository root without installing npm dependencies. Offline tests cover skill discovery, prompt expansion and tool behavior. They do not evaluate a live model.
+
+- [Pi customization guide](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/quickstart.md#choose-how-to-customize-pi) · [Extension examples](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/examples/extensions)
+- [Mario Zechner on Pi's design](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/) · [Armin Ronacher on writing extensions](https://lucumr.pocoo.org/2026/1/31/pi/)
+
+</details>
+
+<p align="center">
+  <a href="https://github.com/xxy757/pi-agent-builder/issues/new">Report an issue</a> &nbsp;·&nbsp; <a href="https://pi.dev/">Pi website</a> &nbsp;·&nbsp; <a href="README.md">简体中文</a>
+</p>

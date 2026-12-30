@@ -1,41 +1,40 @@
-# Pi Agent Builder
+<p align="center">
+  <img src="assets/hero.svg" alt="Pi Agent Builder" width="100%">
+</p>
 
-[English](README.en.md) · [打开 Skill](skills/pi-agent-builder/SKILL.md) · [动手做第一个 Agent](skills/pi-agent-builder/references/first-agent.md) · [让 Pi 自己补工具](skills/pi-agent-builder/references/self-extension.md)
+<p align="center">
+  <strong>用一句话描述任务，让 Pi 带你做出自己的 Agent。</strong>
+</p>
 
-**用一句真实需求开始，让 Pi 带你做出自己的 Agent。** 你描述想完成的任务，Skill 帮你选实现方式、做出最小版本，并验证它换个条件还能不能用。
+<p align="center">
+  <a href="README.en.md">English</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#看个例子">看个例子</a>　·　<a href="skills/pi-agent-builder/references/self-extension.md">自主扩展</a>　·　<a href="skills/pi-agent-builder/SKILL.md">Skill 源码</a>
+</p>
 
-例如你说：“我想做个排期助手。给它三个人的日程，帮我找出最早能开半小时会的时间。先别发邀请。” 它会把问题拆成三件事。Pi 负责理解参会人和追问，工具负责计算共同空档，日历服务负责实际的预约权限。第一版只需要算出一个可核对的时间。
+## 快速开始
 
-## 安装后，先问一句
-
-需要 [Pi Coding Agent](https://pi.dev/) 和 Git。下列命令将 Skill 加到 Pi 的用户配置。包只声明 Skill，示例代码不会随安装自动启用。
+在安装了 [Pi](https://pi.dev/) 和 Git 的终端中运行以下命令。
 
 ```sh
 pi install git:github.com/xxy757/pi-agent-builder
 pi
 ```
 
-在 Pi 对话框中输入下面任意一句。已打开的会话可先输入 `/reload`。第一次调用真实模型前，请确认 Pi 已配置模型。
-
-**想弄懂 Pi 怎么二开**
+进入 Pi，把你想解决的问题写在命令后面。
 
 ```text
-/skill:pi-agent-builder 我想做一个读书助手，能按我的习惯整理笔记。先帮我判断要不要写插件，用一个例子讲明白，暂时不改文件。
+/skill:pi-agent-builder 帮我做一个排期助手。
+从三个人的日程里找出最早能开半小时会的时间。
+用虚构数据试一下，没空档时也要能说清楚。先别发邀请。
 ```
 
-**想直接做出一个 Agent**
+Pi 会帮你拆清任务边界、选择实现方式，再用反例检查结果。上面的任务里，工具负责计算空档，Pi 负责理解追问，发邀请需要你另行授权。
 
-```text
-/skill:pi-agent-builder 帮我做一个会议排期助手。输入三个人的忙碌区间，返回最早能开 30 分钟会的时间。只用虚构数据，验证边界刚好相接和没有共同空档的情况。给我运行命令。
-```
+<details>
+<summary><strong>临时试用、更新与卸载</strong></summary>
 
-**想让 Pi 按任务主动补工具**
+安装包只加载指导 Skill。示例扩展需要你单独启用。已打开的 Pi 会话可以输入 `/reload`。实际对话需要已配置的模型。
 
-```text
-/skill:pi-agent-builder 每周我要核对一份乱序工单。每个编号只认最大版本，统计指定队列里未关闭的工单。先判断现有能力是否足够，缺能力就自己设计候选，写完停下来让我检查。换一个队列再验一次。
-```
-
-只想试一次，可以克隆后显式加载，不新增用户级包。
+**临时试用**　从仓库根目录显式加载，退出即结束本次使用。
 
 ```sh
 git clone https://github.com/xxy757/pi-agent-builder.git
@@ -43,38 +42,49 @@ cd pi-agent-builder
 pi --skill ./skills/pi-agent-builder
 ```
 
-## 先决定改哪一层
+**更新**　使用未固定版本的 Git 安装时，用下列命令只更新本包。
 
-| 需求 | 优先选择 | 例子 |
-|---|---|---|
-| 固定的一段输入 | Prompt template | 每次手动发起相同格式的周报 |
-| 一套按需读取的工作方法 | Skill | 读书笔记的结构、引用和复核步骤 |
-| 模型可以调用的动作 | Extension tool | 找到多人日程的交集 |
-| 用户主动触发或响应事件 | Extension command 或 hook | 输入命令切换工作模式 |
-| 已有程序或外部系统 | CLI 或 MCP | 复用已有日历查询接口 |
-| 自己的应用、会话和前端 | SDK 或 RPC | 在 Node 应用中嵌入 Pi，或让 Python 控制 Pi 子进程 |
+```sh
+pi update git:github.com/xxy757/pi-agent-builder
+```
 
-工具可以独立测试，Skill 解释什么情况下该用它。同一个 Agent 可以组合多种资源。要自行接管执行循环或维护 fork，先证明现有接口确实缺了什么。[查看各层的职责和取舍](skills/pi-agent-builder/references/architecture.md)
+**卸载**　移除指导 Skill。已生成在项目中的文件仍由你管理。
 
-## 看清一个 Agent 是怎么做出来的
+```sh
+pi remove git:github.com/xxy757/pi-agent-builder
+```
 
-仓库自带一个延迟分析助手。它的[行为说明](skills/pi-agent-builder/examples/latency/agent.md)决定何时追问，[计算工具](skills/pi-agent-builder/examples/latency/extension.ts)负责排序和取值，[用例](skills/pi-agent-builder/examples/latency/cases.json)负责抓住错误。
+</details>
 
-| 你问 | 正确行为 |
-|---|---|
-| “P95 是什么意思？” | 解释概念，无需调用计算工具 |
-| “请求耗时为 10、20、30、40、50、60、70、80、90、400 毫秒，P95 呢？” | 升序第 10 项，400 ms |
-| “同一批，改成 P90。” | 重新计算第 9 项，90 ms |
-| “下一批是空的。” | 说明没有样本，不沿用上一批数字 |
+## 看个例子
 
-从仓库根目录运行以下命令。无需 API Key。它会启动真实 Pi，在本机用固定的模拟模型响应触发示例工具，验证七个输入和返回。阅读源码后再运行任何扩展。
+**同一批请求，先问 P95，再追问“那 P90 呢？”**
+
+示例助手拿到的十个耗时是 `10, 20, 30, 40, 50, 60, 70, 80, 90, 400` 毫秒。按最近秩计算，P95 取第 10 项，P90 取第 9 项。
+
+![延迟分析示例。同样的十个样本，P95 为 400 毫秒，P90 为 90 毫秒。](assets/percentiles.svg)
+
+这个追问能查出一种常见错误。工具仍在算 P95，模型却把标签改成了 P90。打开下面三个文件，可以看到这一步该怎么验。
+
+| 文件 | 它决定什么 |
+| --- | --- |
+| [行为说明](skills/pi-agent-builder/examples/latency/agent.md) | 哪些问题直接解释，什么时候调用工具，追问时沿用什么 |
+| [计算工具](skills/pi-agent-builder/examples/latency/extension.ts) | 怎样排序、取值，区分零延迟和空样本 |
+| [七个用例](skills/pi-agent-builder/examples/latency/cases.json) | 换数据、改参数或传入非法值后，模型收到的结果是否正确 |
+
+**[跟着教程做第一个 Agent →](skills/pi-agent-builder/references/first-agent.md)**
+
+<details>
+<summary><strong>在本机跑示例 · 离线检查或真实对话</strong></summary>
+
+先克隆仓库，阅读示例源码。从仓库根目录运行以下命令，无需 API Key。
 
 ```sh
 cd skills/pi-agent-builder
 node scripts/check-tool.mjs --show examples/latency/extension.ts examples/latency/cases.json
 ```
 
-想体验完整对话，保持在同一目录，用已配置的真实模型启动。此时只有示例工具可供模型调用。退出进程即可撤下该临时工具。
+预期看到七行 `PASS` 和实际返回的文本。脚本启动真实 Pi 进程，在本机模拟模型调用。要验证模型能否自主选工具，请留在同一目录，用已配置的模型启动对话。
 
 ```sh
 pi --no-session --no-context-files --no-extensions --no-mcp --no-skills \
@@ -82,43 +92,55 @@ pi --no-session --no-context-files --no-extensions --no-mcp --no-skills \
   --system-prompt ./examples/latency/agent.md -e ./examples/latency/extension.ts
 ```
 
-[跟着教程换成自己的需求](skills/pi-agent-builder/references/first-agent.md) · [把检查脚本用到自己的工具上](skills/pi-agent-builder/references/verification.md)
+依次问“这批样本的 P95 是多少”“同一批改成 P90 呢”“下一批是空的呢”。第一问记得附上样本和单位。退出进程即可撤下临时加载的示例工具。
 
-## 让 Pi 自己补能力，需要在哪一步停下来？
+</details>
 
-```mermaid
-flowchart TD
-    A[用户提出任务] --> B{现有条件够吗？}
-    B -->|已有能力| C[直接完成]
-    B -->|缺数据或授权| D[说明缺口，保留未完成项]
-    B -->|缺少可复用操作| E[Pi 写出候选文件]
-    E --> F[检查源码、依赖与读写范围]
-    F -->|通过| G[在独立环境加载]
-    G --> H[执行原任务，再换数据和参数]
-    H -->|不一致| I[给出失败证据]
-    I --> E
-    H -->|证据一致| J[保留验证结果，决定是否分发]
+## 该从哪一层开始？
+
+| 你想让 Pi 做什么 | 优先选用 | 例子 |
+| --- | --- | --- |
+| 重复一段固定指令 | Prompt template | 按固定格式写周报 |
+| 掌握一种工作方法 | Skill | 整理读书笔记，标出引用出处 |
+| 执行一次可验证的操作 | Extension tool | 计算多人共同空档 |
+| 响应用户命令或运行事件 | Command / Hook | 手动切换工作模式 |
+| 访问已有系统 | CLI / MCP | 查询日历服务 |
+| 接入自己的应用 | SDK / RPC | 嵌入 Node 应用或由 Python 控制子进程 |
+
+不确定要不要写代码？先让 Pi 用你的需求做一次选型。
+
+```text
+/skill:pi-agent-builder 我想让 Pi 按我的习惯整理读书笔记。
+请举例说明用 Skill 能做到哪一步，什么时候需要插件。先不改文件。
 ```
 
-这条流程有两个容易忽略的地方。
+[查看各层的职责与取舍](skills/pi-agent-builder/references/architecture.md)　·　[用自己的工具做验收](skills/pi-agent-builder/references/verification.md)
 
-- **写完文件要停一下。** 让 Pi 报告候选路径、名称和访问范围，再核对文件是否存在。工具列表和 Pi 进程本身的系统权限是两回事。
-- **换个条件再试。** 一个只会算 P95 的工具可能报出正确的 P95，却把 P90 也算成 P95。查调用参数和工具回执，再看最终答复。保留新会话和失败反例。
+## 让 Pi 自己补工具
 
-[复制一段通用开发指令](skills/pi-agent-builder/references/self-extension.md)。本仓库提供指导和验收工具，不包含自动安装候选代码的后台服务。
+已有工具能做就复用。缺数据或权限时，先说明缺口。只有反复需要的操作确实缺失时，再让 Pi 写候选扩展。
 
-## 验证与移除
-
-在 macOS、Node.js 24、Pi 1.11.0 上验证。仓库的本地验收使用 Node.js 标准库和已安装的 Pi CLI，无需先运行 npm install。从仓库根目录执行 `npm test`。离线检查不评价真实模型的自主选工具能力。
-
-用 Git 包安装时，以下命令移除指导 Skill。已经生成到你项目里的文件由你单独管理。
-
-```sh
-pi remove git:github.com/xxy757/pi-agent-builder
+```text
+/skill:pi-agent-builder 每周我都要核对一批乱序的工单。
+每个编号只认最大版本，统计指定队列里未关闭的工单。
+先检查现有能力。需要补工具就自己设计，写完停下来让我检查。
 ```
 
-## 继续阅读
+**写完 → 审阅 → 加载 → 换题验证。** 核对候选文件和访问范围，再在独立环境加载。换个队列、换份数据、开个新会话，看它能否复用同一个工具。
 
-- [Pi 官方定制入口](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/quickstart.md#choose-how-to-customize-pi)和[扩展示例](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/examples/extensions)提供具体 API 和可运行代码。
-- [Mario Zechner 的设计文章](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/)解释了小内核的取舍。[Armin Ronacher 的实践](https://lucumr.pocoo.org/2026/1/31/pi/)讲了如何边用边写扩展。
-- [社区扩展开发指南](https://github.com/romiluz13/pi-agent-skills/tree/main/pi-skills/pi-extension-authoring)、[常见反模式](https://github.com/Dwsy/pi-extensions-skill)和[升级维护清单](https://github.com/hu3rror/my-skills/tree/main/skills/self/my-pi-extension-maintenance)适合按需参考。版本差异以自己的安装包为准。
+[复制完整开发指令与验收步骤 →](skills/pi-agent-builder/references/self-extension.md)
+
+<details>
+<summary><strong>测试环境与参考资料</strong></summary>
+
+已在 macOS、Node.js 24、Pi 1.11.0 上验证。从仓库根目录执行 `npm test`，无需先安装 npm 依赖。离线测试覆盖包发现、Skill 展开和工具调用，不评价在线模型的回答质量。
+
+- [Pi 官方选型指南](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/quickstart.md#choose-how-to-customize-pi) · [官方扩展示例](https://github.com/earendil-works/pi/tree/main/packages/coding-agent/examples/extensions)
+- [Mario Zechner 的设计思路](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/) · [Armin Ronacher 的扩展实践](https://lucumr.pocoo.org/2026/1/31/pi/)
+- [社区开发指南](https://github.com/romiluz13/pi-agent-skills/tree/main/pi-skills/pi-extension-authoring) · [常见反模式](https://github.com/Dwsy/pi-extensions-skill) · [升级维护清单](https://github.com/hu3rror/my-skills/tree/main/skills/self/my-pi-extension-maintenance)
+
+</details>
+
+<p align="center">
+  <a href="https://github.com/xxy757/pi-agent-builder/issues/new">反馈问题</a>　·　<a href="https://pi.dev/">Pi 官网</a>　·　<a href="README.en.md">English</a>
+</p>
