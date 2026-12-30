@@ -62,3 +62,21 @@ test("relative Markdown links, including links shipped with the skill, resolve",
 		}
 	}
 });
+
+for (const file of ["README.md", "README.en.md"]) {
+	test(`${file} prompts activate the skill when pasted verbatim`, async () => {
+		const markdown = await readFile(join(repo, file), "utf8");
+		const examples = [...markdown.matchAll(/^```text\n(\/skill:[\s\S]*?)\n```/gm)];
+		assert(examples.length > 0);
+		for (const [, prompt] of examples) {
+			const run = await runPi({
+				flags: ["--no-tools", "--no-extensions", "--no-skills", "--skill", skill],
+				prompt,
+			});
+			const message = run.requests[0].messages.find(m => m.role === "user");
+			const text = typeof message.content === "string" ? message.content : message.content[0].text;
+			assert(text.includes('<skill name="pi-agent-builder"'), prompt);
+			assert(text.endsWith(prompt.slice("/skill:pi-agent-builder".length).trim()));
+		}
+	});
+}
