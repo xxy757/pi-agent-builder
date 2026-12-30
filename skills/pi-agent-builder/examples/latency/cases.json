@@ -1,0 +1,49 @@
+[
+  {
+    "name": "P95 取第十项",
+    "tool": "latency_percentile",
+    "args": {"samplesMs": [70, 30, 90, 80, 10, 20, 60, 40, 50, 400], "percentile": 95},
+    "contains": ["10 条", "第 10 项", "P95 = 400 ms"],
+    "absent": ["valueMs"]
+  },
+  {
+    "name": "同一批改成 P90",
+    "tool": "latency_percentile",
+    "args": {"samplesMs": [70, 30, 90, 80, 10, 20, 60, 40, 50, 400], "percentile": 90},
+    "contains": ["第 9 项", "P90 = 90 ms"],
+    "absent": ["P95"]
+  },
+  {
+    "name": "换样本，保留零值与重复值",
+    "tool": "latency_percentile",
+    "args": {"samplesMs": [110, 2, 2, 0, 21], "percentile": 50},
+    "contains": ["5 条", "第 3 项", "P50 = 2 ms"]
+  },
+  {
+    "name": "真实零延迟",
+    "tool": "latency_percentile",
+    "args": {"samplesMs": [0], "percentile": 100},
+    "contains": ["P100 = 0 ms"]
+  },
+  {
+    "name": "空输入不报零",
+    "tool": "latency_percentile",
+    "args": {"samplesMs": [], "percentile": 90},
+    "contains": ["无样本", "P90"],
+    "absent": ["0 ms"]
+  },
+  {
+    "name": "负数被参数校验拒绝",
+    "tool": "latency_percentile",
+    "args": {"samplesMs": [-1], "percentile": 90},
+    "error": true,
+    "executed": false
+  },
+  {
+    "name": "禁止无效百分位",
+    "tool": "latency_percentile",
+    "args": {"samplesMs": [12], "percentile": 101},
+    "error": true,
+    "executed": false
+  }
+]
